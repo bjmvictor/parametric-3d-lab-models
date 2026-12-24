@@ -1,0 +1,75 @@
+# Etiqueta "aprovado" em um envio → testa, monta os arquivos e abre um pull request.
+# Só quem tem permissão no repositório aplica etiquetas. O texto da issue nunca entra em um comando:
+# o script lê o arquivo do evento, que guarda a issue como estava no momento da aprovação.
+name: Preparar modelo aprovado
+on:
+  issues:
+    types: [labeled]
+permissions: {}
+concurrency: aprovar-${{ github.event.issue.number }}
+
+jobs:
+  montar:
+    if: github.event.label.name == 'aprovado'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: bjmvictor/parametric-3d-lab, ref: v1.1.0, path: app, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --omit=dev --ignore-scripts
+        working-directory: app
+      - run: node scripts/approve.mjs "$GITHUB_EVENT_PATH"
+      - uses: actions/upload-artifact@v4
+        with: { name: out, path: out, if-no-files-found: error, retention-days: 7 }
+
+  publicar:
+    needs: montar
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      ISSUE: ${{ github.event.issue.number }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: out, path: "${{ runner.temp }}/out" }
+      - name: Avisar o autor se algo não passou
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          if [ -f "$OUT/errors.md" ]; then
+            gh issue comment "$ISSUE" --body-file "$OUT/errors.md"
+            gh issue edit "$ISSUE" --remove-label aprovado --add-label "precisa de ajustes"
+          fi
+      - name: Abrir o pull request
+        run: |
+          set -euo pipefail
+          OUT="$RUNNER_TEMP/out"
+          [ -f "$OUT/errors.md" ] && exit 0
+          ID="$(cat "$OUT/id.txt")"
+          [[ "$ID" =~ ^[a-z0-9][a-z0-9-]{1,38}[a-z0-9]$ ]] || { echo "id inválido"; exit 1; }
+          mkdir -p "models/$ID"
+          cp "$OUT/files/models/$ID/"{info.json,preset.json,cover.png} "models/$ID/"
+          BRANCH="modelo/$ISSUE-$ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add "models/$ID"
+          git commit -m "Modelo da comunidade: $ID (#$ISSUE)"
+          git push --force origin "$BRANCH"
+          printf '\n![Capa](https://raw.githubusercontent.com/%s/%s/models/%s/cover.png)\n' "$GH_REPO" "$(git rev-parse HEAD)" "$ID" >> "$OUT/pr.md"
+          if [ -n "$(gh pr list --head "$BRANCH" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$BRANCH" --body-file "$OUT/pr.md"
+          else
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" --title "Modelo: $ID" --body-file "$OUT/pr.md"
+          fi

@@ -1,0 +1,20 @@
+# Confere os modelos em pull requests abertos por pessoas. Os abertos pela automação já chegam testados.
+name: Conferir modelos
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/checkout@v4
+        with: { repository: bjmvictor/parametric-3d-lab, ref: v1.1.0, path: app, persist-credentials: false }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --omit=dev --ignore-scripts
+        working-directory: app
+      - run: node scripts/check.mjs

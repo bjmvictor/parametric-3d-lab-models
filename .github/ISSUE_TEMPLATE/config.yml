@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Criar e enviar um modelo pelo app / Create and submit a model in the app
+    url: https://bjmvictor.github.io/parametric-3d-lab/
+    about: Monte a peça e clique em "Enviar meu modelo". / Build your piece and click "Submit my model".

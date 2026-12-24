@@ -1,0 +1,44 @@
+name: Enviar um modelo / Submit a model
+description: Use o botão "Enviar meu modelo" do app, que já preenche tudo. / Use the app's "Submit my model" button.
+title: "[Modelo] "
+labels: [novo]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **O jeito fácil:** monte a peça no [Parametric 3D Lab](https://bjmvictor.github.io/parametric-3d-lab/) e clique em **Enviar meu modelo**. Este formulário abre preenchido, e você só confere e marca as declarações.
+
+        *The easy way: build your piece in the app and click **Submit my model**. This form opens filled in; just review it and tick the boxes.*
+
+        Tudo aqui é público. Não informe telefone, endereço nem e-mail. / *Everything here is public. Do not include a phone number, address or email.*
+  - type: input
+    id: link
+    attributes:
+      label: Link da peça / Link to the piece
+      description: Preenchido pelo app. / Filled in by the app.
+    validations:
+      required: true
+  - type: textarea
+    id: dados
+    attributes:
+      label: Dados do modelo / Model data
+      description: Preenchido pelo app; não altere. Se estiver vazio, cole aqui o que o app copiou. / Filled in by the app; do not change it. If empty, paste what the app copied.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: corrige
+    attributes:
+      label: Corrige um modelo já publicado? / Does it fix a published model?
+      description: Se sim, informe o id dele (o nome da pasta). Se for um modelo novo, deixe vazio. / If so, enter its id (the folder name). Leave empty for a new model.
+  - type: checkboxes
+    id: declaracoes
+    attributes:
+      label: Declarações / Declarations
+      options:
+        - label: Eu criei este modelo, ou tenho permissão para publicá-lo. / I created this model or have permission to publish it.
+          required: true
+        - label: Ele não usa marcas, escudos, logotipos nem personagens de terceiros. / It does not use third-party brands, crests, logos or characters.
+          required: true
+        - label: Aceito publicá-lo com a licença escolhida e com o meu nome de autor. / I agree to publish it under the chosen license with my author name.
+          required: true
