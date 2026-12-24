@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "id": "gato-da-mia",
+  "type": "preset",
+  "name": {
+    "pt": "Gato da Mia"
+  },
+  "description": {
+    "pt": "Para a coleira"
+  },
+  "category": "nomes",
+  "tags": [
+    "gato",
+    "pet"
+  ],
+  "author": {
+    "name": "Ana",
+    "url": "https://github.com/bjmvictor"
+  },
+  "license": "CC-BY-4.0",
+  "remixOf": null,
+  "version": 1,
+  "createdAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "minApp": "1.1.0"
+}
