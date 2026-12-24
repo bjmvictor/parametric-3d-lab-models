@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "lembrancinha-de-natal",
+  "type": "preset",
+  "name": {
+    "pt": "Lembrancinha de Natal"
+  },
+  "description": {
+    "pt": "Presentei alguém especial com um chaveiro personalizado"
+  },
+  "category": "nomes",
+  "tags": [
+    "nome",
+    "chaveiro",
+    "natal"
+  ],
+  "author": {
+    "name": "Benjamin",
+    "url": "https://github.com/bjmvictor"
+  },
+  "license": "CC-BY-4.0",
+  "remixOf": null,
+  "version": 1,
+  "createdAt": "2026-12-24",
+  "updatedAt": "2026-12-24",
+  "minApp": "1.1.0"
+}
