@@ -42,7 +42,7 @@ if (fix && fix !== '_No response_') {
   id = fix;
   old = readJSON(path.join(MODELS_DIR, id, 'info.json'));
 } else {
-  const name = info.name.pt || info.name.en || info.name.es;
+  const name = info.name.pt || info.name.en || Object.values(info.name)[0];
   let base = name.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 36).replace(/^-+|-+$/g, '');
   if (!schema.isId(base)) base = `modelo-${Number(issue.number)}`;
   id = base;
