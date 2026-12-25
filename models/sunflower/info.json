@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "id": "sunflower",
+  "type": "preset",
+  "name": {
+    "pt": "Sunflower"
+  },
+  "description": {
+    "pt": "Flor de girassol com nome personalizado"
+  },
+  "category": "nomes",
+  "tags": [
+    "sunflower",
+    "sun",
+    "flower",
+    "name"
+  ],
+  "author": {
+    "name": "Benjamin",
+    "url": "https://github.com/bjmvictor"
+  },
+  "license": "CC-BY-4.0",
+  "remixOf": null,
+  "version": 1,
+  "createdAt": "2026-12-25",
+  "updatedAt": "2026-12-25",
+  "minApp": "1.3.0"
+}
