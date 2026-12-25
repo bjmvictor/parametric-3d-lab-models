@@ -1,0 +1,27 @@
+{
+  "schema": 1,
+  "id": "cookie",
+  "type": "preset",
+  "name": {
+    "pt": "Cookie"
+  },
+  "description": {
+    "pt": "A simple C letter cookie style"
+  },
+  "category": "nomes",
+  "tags": [
+    "cookie",
+    "letter",
+    "stylized"
+  ],
+  "author": {
+    "name": "Benjamin",
+    "url": "https://github.com/bjmvictor"
+  },
+  "license": "CC-BY-4.0",
+  "remixOf": null,
+  "version": 1,
+  "createdAt": "2026-12-25",
+  "updatedAt": "2026-12-25",
+  "minApp": "1.1.0"
+}
