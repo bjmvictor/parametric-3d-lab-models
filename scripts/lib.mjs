@@ -67,8 +67,8 @@ async function measure(model, params) {
       const a = g.attributes.position.array;
       for (let i = 0; i < a.length; i++) { lo[i % 3] = Math.min(lo[i % 3], a[i]); hi[i % 3] = Math.max(hi[i % 3], a[i]); }
     }
-    // peças soltas (clicker): a capa mostra o modelo montado
-    const shown = res.assembly ? { parts: res.display, geoms: res.display.map((p) => indexed(p.geometry)) } : { parts, geoms };
+    // peças soltas (clicker): a capa mostra todas com a face para cima
+    const shown = res.pieces && res.display ? { parts: res.display, geoms: res.display.map((p) => indexed(p.geometry)) } : { parts, geoms };
     // quantos corpos o modelo deve ter: o spinner tem duas peças soltas de propósito (moldura e disco)
     const expected = res.pieces ?? (model.id === 'spinner' ? 2 : 1);
     return { ms, open, size: hi.map((v, i) => v - lo[i]), bodies: await bodies(geoms), expected, ...shown };
