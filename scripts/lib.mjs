@@ -67,7 +67,7 @@ async function measure(model, params) {
       const a = g.attributes.position.array;
       for (let i = 0; i < a.length; i++) { lo[i % 3] = Math.min(lo[i % 3], a[i]); hi[i % 3] = Math.max(hi[i % 3], a[i]); }
     }
-    // peças soltas (clicker): a capa mostra todas com a face para cima
+    // peças soltas (clickers, capinhas): a capa mostra como ficam, com a face para cima
     const shown = res.pieces && res.display ? { parts: res.display, geoms: res.display.map((p) => indexed(p.geometry)) } : { parts, geoms };
     // quantos corpos o modelo deve ter: o spinner tem duas peças soltas de propósito (moldura e disco)
     const expected = res.pieces ?? (model.id === 'spinner' ? 2 : 1);
@@ -78,6 +78,8 @@ async function measure(model, params) {
 /** Testes de geometria de um preset já conferido. */
 export async function testPreset(model, params) {
   const errors = [], warnings = [];
+  // marca de terceiros; o furo redondo só mostra a logo do próprio aparelho
+  if (model.id === 'phone-case' && params.brand === 'apple' && !['none', 'hole'].includes(params.logo)) errors.push('a logo da Apple é marca de terceiros: em "Extras", use "Nenhum" ou "Furo redondo"');
   for (const f of model.groups.flatMap((g) => g.fields)) {
     if (f.type !== 'font') continue;
     try { await loadFont(params[f.key]); } catch { errors.push(`não foi possível carregar a fonte "${params[f.key]}"`); }
