@@ -67,7 +67,11 @@ async function measure(model, params) {
       const a = g.attributes.position.array;
       for (let i = 0; i < a.length; i++) { lo[i % 3] = Math.min(lo[i % 3], a[i]); hi[i % 3] = Math.max(hi[i % 3], a[i]); }
     }
-    return { ms, open, size: hi.map((v, i) => v - lo[i]), bodies: await bodies(geoms), parts, geoms };
+    // peças soltas (clicker): a capa mostra todas com a face para cima
+    const shown = res.pieces && res.display ? { parts: res.display, geoms: res.display.map((p) => indexed(p.geometry)) } : { parts, geoms };
+    // quantos corpos o modelo deve ter: o spinner tem duas peças soltas de propósito (moldura e disco)
+    const expected = res.pieces ?? (model.id === 'spinner' ? 2 : 1);
+    return { ms, open, size: hi.map((v, i) => v - lo[i]), bodies: await bodies(geoms), expected, ...shown };
   } catch (e) { return { error: e.message }; }
 }
 
@@ -79,12 +83,10 @@ export async function testPreset(model, params) {
     try { await loadFont(params[f.key]); } catch { errors.push(`não foi possível carregar a fonte "${params[f.key]}"`); }
   }
   if (errors.length) return { errors, warnings };
-  // o spinner tem duas peças soltas de propósito: moldura e disco
-  const expected = model.id === 'spinner' ? 2 : 1;
   const main = await measure(model, params);
   if (main.error) return { errors: [`o modelo não pôde ser gerado: ${main.error}`], warnings };
   if (main.open) errors.push(`a malha tem ${main.open} arestas abertas`);
-  if (main.bodies !== expected) errors.push(`o modelo tem partes soltas (${main.bodies} corpos em vez de ${expected})`);
+  if (main.bodies !== main.expected) errors.push(`o modelo tem partes soltas (${main.bodies} corpos em vez de ${main.expected})`);
   if (main.size.some((v) => v > MAX_SIZE)) errors.push(`o modelo passa de ${MAX_SIZE} mm: ${main.size.map((v) => v.toFixed(0)).join(' × ')} mm`);
   if (main.ms > MAX_MS) errors.push('o modelo demora mais de 10 s para ser gerado');
   for (const text of TEXTS) {
@@ -92,7 +94,7 @@ export async function testPreset(model, params) {
     const what = text ? `com o texto "${text}"` : 'com o texto vazio';
     if (r.error) { if (text) errors.push(`${what}: ${r.error}`); } // sem texto, alguns modelos não têm o que gerar
     else if (r.open) errors.push(`${what}: a malha tem ${r.open} arestas abertas`);
-    else if (r.bodies > expected) warnings.push(`${what}: fica com partes soltas`);
+    else if (r.bodies > r.expected) warnings.push(`${what}: fica com partes soltas`);
   }
   return { errors, warnings, main };
 }
